@@ -201,7 +201,7 @@ const gift=$("gift"),note=$("note"),reward=$("reward");
 let step=0,busy=false,timer,last=-1,redraws=0,secretUnlocked=false,knocks=0;
 function updateProgress(){
   $("progress").textContent=step>=3?"03 / 03":`${String(step+1).padStart(2,"0")} / 03`;
-  if(step>=3){$("hint").textContent="所有心意都點亮了，還有一份小小驚喜 ✦";$("giftHint").hidden=false}
+  if(step>=3){$("hint").textContent="";$("giftHint").hidden=false}
 }
 function centerModal(el){
   el.hidden=false;
