@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071a1a">
+<meta name="description" content="一個只為妳準備的聖誕小小驚喜。">
+<title>Merry Christmas</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f8f2e7;--gold:#e8c98c;--night:#071a1a;--serif:"Iowan Old Style","Baskerville",Georgia,serif}
+html{min-height:100%;background:var(--night);scrollbar-color:#526b61 var(--night)}
+body{position:relative;isolation:isolate;display:flex;min-height:100vh;min-height:100svh;flex-direction:column;align-items:center;justify-content:center;overflow-x:hidden;margin:0;padding:max(24px,env(safe-area-inset-top)) 20px max(26px,env(safe-area-inset-bottom));color:var(--ink);font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent;background:radial-gradient(ellipse at 50% 42%,#23453d 0%,#102d2a 36%,#091d1c 72%,#061414 100%)}
+body:before{position:fixed;inset:0;z-index:-1;background-image:radial-gradient(#fff8 .7px,transparent 1px),radial-gradient(#e8c98c55 .7px,transparent 1px);background-position:0 0,25px 35px;background-size:58px 58px,83px 83px;content:"";opacity:.27;mask-image:linear-gradient(to bottom,#000,transparent 78%)}
+body:after{position:fixed;inset:12px;z-index:7;border:1px solid #e8c98c20;border-radius:20px;content:"";pointer-events:none}
+canvas{position:fixed;inset:0;z-index:8;width:100%;height:100%;pointer-events:none}
+.page{position:relative;z-index:1;display:flex;width:min(100%,480px);min-height:min(850px,calc(100svh - max(24px,env(safe-area-inset-top)) - max(26px,env(safe-area-inset-bottom))));flex-direction:column;align-items:center;justify-content:center;padding:20px 0}
+.eyebrow{display:flex;align-items:center;gap:12px;color:var(--gold);font:italic 15px var(--serif);letter-spacing:.17em}
+.eyebrow:before,.eyebrow:after{width:28px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));content:""}
+.eyebrow:after{transform:rotate(180deg)}
+h1{margin:11px 0 0;font-family:var(--serif);font-size:clamp(35px,10vw,47px);font-weight:500;letter-spacing:.11em;line-height:1.2;text-shadow:0 3px 28px #d8c28c30}
+.subtitle{margin:10px 0 0;color:#c0cbc3;font-size:14px;letter-spacing:.08em}
+.scene{position:relative;display:grid;width:min(100%,380px);height:min(48svh,420px);min-height:300px;place-items:center;margin:10px 0 4px}
+.scene:before{position:absolute;bottom:9%;left:50%;width:78%;height:23%;border-radius:50%;background:#d6e7c91a;filter:blur(35px);content:"";transform:translateX(-50%)}
+#tree{position:relative;width:min(100%,360px);height:100%;max-height:420px;overflow:visible;filter:drop-shadow(0 18px 30px #030d0b72)}
+#tree .branch{fill:url(#pine);stroke:#91b39b;stroke-opacity:.18;stroke-width:1}
+#tree .trunk{fill:#765842}
+#tree .wire{fill:none;stroke:#c6a86e;stroke-dasharray:3 5;stroke-opacity:.55;stroke-width:1.6}
+#tree .ornament{fill:#e3b973;stroke:#fff4d5;stroke-width:1.5;filter:drop-shadow(0 2px 6px #f4d39555)}
+#tree .tiny-star{fill:#f4d99e;opacity:.76}
+.light{cursor:pointer;outline:none}
+.light .hit{fill:transparent}
+.light .halo{fill:#e8c98c;opacity:0;transition:opacity .4s}
+.light .dot{fill:#617d70;stroke:#c8d7c3;stroke-opacity:.5;stroke-width:1.2;transition:fill .5s,filter .5s}
+.light.on .dot{fill:#ffe5a7;filter:drop-shadow(0 0 9px #ffe5a7)}
+.light.on .halo{opacity:.13}
+.light.next .dot{fill:#fff3c4;animation:pulse 1.5s ease-in-out infinite}
+.light:focus-visible .dot{stroke:#fff;stroke-width:3}
+@keyframes pulse{50%{filter:drop-shadow(0 0 13px #fff2c4);transform:scale(1.14)}}
+.stepper{display:flex;align-items:center;gap:10px;margin-top:-3px;color:#b8c5bb;font-size:12px;letter-spacing:.07em}
+.stepper i{width:4px;height:4px;border-radius:50%;background:#657c70}
+.stepper strong{color:var(--gold);font-weight:500}
+#hint{min-height:25px;margin:9px 0 0;color:#c0cbc3;font-size:13px;letter-spacing:.07em;transition:opacity .3s}
+button{font:600 16px "PingFang TC","Noto Sans TC",system-ui,sans-serif}
+#gift{display:flex;visibility:hidden;min-height:114px;align-items:center;justify-content:center;margin-top:0;padding:0 20px;border:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation}
+#gift.show{visibility:visible;animation:drop .9s cubic-bezier(.3,1.5,.5,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-80px)}}
+#gift svg{height:110px;overflow:visible;filter:drop-shadow(0 10px 24px #020b08aa)}
+#gift.shake svg{animation:shake .5s}
+@keyframes shake{20%{transform:rotate(-12deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(6deg) scale(1.08)}}
+#lid{transition:transform .6s}
+#gift.open #lid{transform:translate(34px,-42px) rotate(28deg)}
+.gift-hint{margin-top:-2px;color:var(--gold);font-size:12px;letter-spacing:.1em}
+.footer{margin-top:auto;padding-top:22px;color:#8da39a;font:italic 13px var(--serif);letter-spacing:.08em}
+.veil{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));background:#03100edb;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+[hidden]{display:none!important}
+.card{position:relative;width:min(100%,410px);max-height:calc(100svh - 64px);overflow:auto;border:1px solid #d5bd8052;border-radius:25px;padding:34px 27px 28px;color:#21332d;background:linear-gradient(145deg,#fffdf5,#f2eddf);box-shadow:0 30px 90px #0008,0 0 55px #d9c48420;animation:pop .55s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain}
+.card:before{position:absolute;inset:8px;border:1px solid #bba77545;border-radius:19px;content:"";pointer-events:none}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}}
+.card-kicker{position:relative;margin:0 0 12px;color:#9c8052;font:italic 13px var(--serif);letter-spacing:.16em}
+.card h2{position:relative;margin:0;color:#213b32;font-family:var(--serif);font-size:27px;font-weight:500;letter-spacing:.06em;line-height:1.45}
+#text{position:relative;min-height:160px;margin-top:20px;color:#34443d;text-align:left;white-space:pre-wrap;font-size:17px;line-height:2;letter-spacing:.02em}
+.sign{position:relative;margin-top:8px;color:#5c6d65;font-size:15px;text-align:right;letter-spacing:.04em}
+.btn{position:relative;min-height:52px;margin-top:20px;padding:0 30px;border:1px solid #c8ae77;border-radius:999px;color:#f8f4e9;background:linear-gradient(135deg,#38574a,#203d34);box-shadow:0 8px 20px #2b49312b;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn:hover{box-shadow:0 12px 26px #2b493146;transform:translateY(-2px)}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,.link:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #a87f46;outline-offset:3px}
+.link{position:relative;min-height:44px;margin-top:12px;border:0;color:#6b756d;background:none;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#prize{position:relative;margin-top:22px;border:1px solid #c4ad78;border-radius:16px;padding:25px 15px;color:#40584b;background:linear-gradient(135deg,#fffef7,#eee8d7);font-family:var(--serif);font-size:23px;line-height:1.5;box-shadow:inset 0 0 0 5px #f8f4e9;animation:flip .6s}
+@keyframes flip{from{opacity:0;transform:rotateX(35deg) translateY(8px)}}
+.card-copy{position:relative;margin:14px auto 0;color:#738078;font-size:13px;line-height:1.8}
+input,textarea{position:relative;width:100%;margin-top:16px;border:1px solid #b6aa8a;border-radius:13px;padding:14px 15px;color:#23372f;background:#fffdf7;font:16px "PingFang TC","Noto Sans TC",system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+input{text-align:center}
+textarea{min-height:154px;resize:vertical;line-height:1.7}
+.wish-frame{position:relative;margin-top:20px;border:1px solid #c4ad78;border-radius:18px;padding:7px;background:linear-gradient(145deg,#fffdf6,#f0ead9);box-shadow:inset 0 0 0 4px #faf6ea,0 12px 28px #52664a18}
+.wish-frame:before,.wish-frame:after{position:absolute;z-index:1;width:13px;height:13px;border:1px solid #c6ae77;border-radius:50%;background:#f8f3e5;content:""}
+.wish-frame:before{top:-6px;left:-6px}.wish-frame:after{right:-6px;bottom:-6px}
+.wish-frame textarea{margin:0;border:0;background:transparent;outline:none}
+.wish-frame textarea:focus-visible{outline:2px solid #a87f46;outline-offset:-3px}
+.secret-note{position:relative;margin:11px 0 0;color:#768177;font-size:12px;line-height:1.7}
+#flake{position:fixed;top:0;left:0;z-index:9;width:100px;height:100px;pointer-events:none;opacity:0}
+@media(max-height:740px){.page{min-height:auto;padding:12px 0}.scene{height:min(42svh,330px);min-height:245px}.footer{padding-top:12px}.subtitle{margin-top:6px}}
+@media(max-width:380px){body{padding-right:16px;padding-left:16px}.page{min-height:calc(100svh - max(24px,env(safe-area-inset-top)) - max(26px,env(safe-area-inset-bottom)))}.scene{min-height:260px}h1{font-size:35px}.card{padding:30px 22px 24px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main class="page">
+  <p class="eyebrow" lang="en">A little Christmas moment</p>
+  <h1>Merry X'mas!</h1>
+  <p class="subtitle">點亮聖誕樹吧～</p>
+  <div class="scene">
+    <svg id="tree" viewBox="0 0 300 350" role="img" aria-label="一棵等待被點亮的聖誕樹">
+      <defs>
+        <linearGradient id="pine" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#52806b"/><stop offset="1" stop-color="#1d5147"/></linearGradient>
+        <radialGradient id="starGlow"><stop stop-color="#ffe7a7" stop-opacity=".7"/><stop offset="1" stop-color="#ffe7a7" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="150" cy="27" r="28" fill="url(#starGlow)"/>
+      <path class="branch" d="M150 35L220 140H80ZM150 90L250 235H50ZM150 155L282 315H18Z"/>
+      <path class="wire" d="M102 233Q185 212 202 171M67 286Q157 266 231 222M90 190Q147 174 181 142"/>
+      <rect class="trunk" x="132" y="315" width="36" height="35" rx="3"/>
+      <path d="M150 8l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z" fill="#ffe29a" filter="drop-shadow(0 0 8px #f6d893)"/>
+      <circle class="ornament" cx="83" cy="249" r="5"/><circle class="ornament" cx="210" cy="256" r="4"/><circle class="ornament" cx="165" cy="176" r="4"/><circle class="ornament" cx="112" cy="159" r="3"/>
+      <path class="tiny-star" d="M70 208l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM224 190l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM184 112l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/>
+      <g class="light next" role="button" tabindex="0" aria-label="點亮第一顆燈"><circle class="hit" cx="105" cy="280" r="30"/><circle class="halo" cx="105" cy="280" r="23"/><circle class="dot" cx="105" cy="280" r="9"/></g>
+      <g class="light" role="button" tabindex="0" aria-label="點亮第二顆燈"><circle class="hit" cx="185" cy="200" r="30"/><circle class="halo" cx="185" cy="200" r="23"/><circle class="dot" cx="185" cy="200" r="9"/></g>
+      <g class="light" role="button" tabindex="0" aria-label="點亮第三顆燈"><circle class="hit" cx="140" cy="110" r="30"/><circle class="halo" cx="140" cy="110" r="23"/><circle class="dot" cx="140" cy="110" r="9"/></g>
+    </svg>
+  </div>
+  <div class="stepper" aria-live="polite"><span>LIGHTS</span><strong id="progress">01 / 03</strong><i></i><span>WISHES</span></div>
+  <p id="hint">輕輕點一下閃爍的地方</p>
+  <button id="gift" aria-label="禮物盒">
+    <svg viewBox="0 0 120 110" aria-hidden="true">
+      <rect x="18" y="45" width="84" height="60" rx="8" fill="#b87565"/>
+      <rect x="52" y="45" width="16" height="60" fill="#f0d7a1"/>
+      <g id="lid"><rect x="10" y="30" width="100" height="22" rx="6" fill="#d08a75"/><rect x="52" y="30" width="16" height="22" fill="#f0d7a1"/><path d="M60 30C30 28 28 2 48 8C56 11 60 22 60 30C60 22 64 11 72 8C92 2 90 28 60 30Z" fill="#f0d7a1"/></g>
+    </svg>
+  </button>
+  <p class="gift-hint" id="giftHint" hidden>knock knock?</p>
+  <p class="footer" lang="en">Made with warmth· Christmas 2026</p>
+</main>
+<svg id="flake" viewBox="-50 -50 100 100" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" aria-hidden="true">
+  <g id="arm"><path d="M0 0V-45M0 -28l-11-11M0 -28l11-11M0 -14l-8-8M0 -14l8-8"/></g>
+  <use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/>
+</svg>
+<div class="veil" id="note" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+    <p class="card-kicker">A NOTE FOR YOU</p><h2 id="noteTitle"></h2>
+    <p id="text"></p><p class="sign" id="sign" hidden></p><button class="btn" id="ok" hidden>✦ ✦ ✦</button>
+  </div>
+</div>
+<div class="veil" id="reward" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
+    <div id="normal">
+      <p class="card-kicker">A SMALL SURPRISE</p><h2 id="rewardTitle">這份小小心意，送給妳</h2>
+      <div id="prize" aria-live="polite"></div>
+      <p class="card-copy">✦ ✦ ✦</p><button class="btn" id="again">✦ Re-draw ✦</button>
+    </div>
+    <div id="locked" hidden>
+      <p class="card-kicker">A SECRET JUST BETWEEN US</p><h2 id="secretTitle">想偷偷許個願嗎？</h2>
+      <p class="card-copy"></p><p style="position:relative;margin-top:13px">妳的生日日期＋我的生日日期＝？</p>
+      <input id="answer" inputmode="numeric" autocomplete="off" aria-label="答案">
+      <p id="wrong" aria-live="polite" style="position:relative;min-height:26px;margin-top:8px;color:#a8414f"></p>
+      <button class="btn" id="unlock">解鎖</button>
+    </div>
+    <div id="wishPanel" hidden>
+      <p class="card-kicker">A WISH, IN YOUR OWN WORDS</p><h2 id="wishTitle">願望兌換券</h2>
+      <p class="card-copy">Congratulations, you unlocked the mystery gift!</p>
+      <div class="wish-frame"><textarea id="wish" maxlength="240" placeholder="我想要⋯⋯" aria-label="寫下妳的願望"></textarea></div>
+      <p class="secret-note">screen shot and send it to me~</p>
+    </div>
+  </div>
+</div>
+<script>
+const MESSAGES = [
+  "Dear Evelyn,\n聖誕快樂～～感謝你當我的好同事，以及成為我的好捧友，最近一起經歷了很多很多真的很開心！",
+  "冷冷的冬天希望妳穿得暖暖 吃得飽飽 睡得好好, 期待不會下雨的下星期三",
+  "準備迎接新的一年吧！明年也請多多指教囉～"
+];
+const SIGN = "--HowHow";
+const PRIZES = ["飲料兌換券","馬來西亞巧克力","貼圖一份","田柾國的照片","提拉米蘇一份","手寫卡片一張"];
+const ANSWER = "48";
+const $ = id => document.getElementById(id);
+const cv = $("fx"), g = cv.getContext("2d");
+let W, H, bits = [], snow = [];
+function resize(){
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W*d; cv.height = H*d; g.setTransform(d,0,0,d,0,0);
+  snow = Array.from({length:Math.min(90,Math.round(W*H/11500))}, () => ({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*1.8,v:.25+Math.random()*.65,p:Math.random()*6}));
+}
+addEventListener("resize",resize); resize();
+function burst(x,y,n,power){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2,s=Math.random()*power;
+    bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:50+Math.random()*40,r:2+Math.random()*3,c:["#fff","#bcd7ff","#ffe29a"][i%3]});
+  }
+}
+const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function loop(t){
+  g.clearRect(0,0,W,H);
+  if(!reduceMotion){
+    g.fillStyle="#f8f2e7"; g.globalAlpha=.58;
+    for(const f of snow){
+      f.y+=f.v; f.x+=Math.sin((t||0)/1200+f.p)*.3;
+      if(f.y>H+4){f.y=-4;f.x=Math.random()*W}
+      g.beginPath();g.arc(f.x,f.y,f.r,0,Math.PI*2);g.fill();
+    }
+    g.globalAlpha=1;
+    bits=bits.filter(b=>b.life-- >0);
+    for(const b of bits){
+      b.x+=b.vx;b.y+=b.vy;b.vx*=.96;b.vy=b.vy*.96+.06;
+      g.fillStyle=b.c;g.beginPath();g.arc(b.x,b.y,b.r,0,Math.PI*2);g.fill();
+    }
+  }
+  requestAnimationFrame(loop);
+})();
+const lights=[...document.querySelectorAll(".light")];
+const gift=$("gift"),note=$("note"),reward=$("reward");
+let step=0,busy=false,timer,last=-1,redraws=0,secretUnlocked=false,knocks=0;
+function updateProgress(){
+  $("progress").textContent=step>=3?"03 / 03":`${String(step+1).padStart(2,"0")} / 03`;
+  if(step>=3){$("hint").textContent="所有心意都點亮了，還有一份小小驚喜 ✦";$("giftHint").hidden=false}
+}
+function centerModal(el){
+  el.hidden=false;
+  const target=el.querySelector("button:not([hidden]),input:not([hidden]),textarea:not([hidden])");
+  if(target)setTimeout(()=>target.focus({preventScroll:true}),40);
+}
+function showNote(i){
+  const chars = Array.from(MESSAGES[i]);
+  const signEl = $("sign");
+  let n = 0;
+  clearInterval(timer);
+  $("text").textContent = "";
+  signEl.hidden = true;
+  signEl.textContent = "";
+  $("ok").hidden = true;
+  centerModal(note);
+
+  const finishNote = () => {
+    clearInterval(timer);
+    $("ok").hidden = false;
+    $("ok").focus({preventScroll:true});
+  };
+
+  timer = setInterval(() => {
+    $("text").textContent += chars[n++];
+    if (n >= chars.length) {
+      clearInterval(timer);
+      if (i === 2) {
+        const signChars = Array.from(SIGN);
+        let s = 0;
+        signEl.hidden = false;
+        timer = setInterval(() => {
+          signEl.textContent += signChars[s++];
+          if (s >= signChars.length) finishNote();
+        }, 75);
+      } else {
+        finishNote();
+      }
+    }
+  }, 75);
+
+  $("ok").onclick = () => {
+    clearInterval(timer);
+    note.hidden = true;
+    busy = false;
+    lights[i].classList.remove("next");
+    lights[i].classList.add("on");
+    if (i === step) {
+      step++;
+      if (step < 3) lights[step].classList.add("next");
+      else gift.classList.add("show");
+      updateProgress();
+    }
+  };
+}
+lights.forEach((el,i)=>{
+  const activate=()=>{
+    if(busy||i>step)return;
+    busy=true;
+    const r=el.getBoundingClientRect();
+    const at=(x,y,s,turn)=>`translate(${x-50}px,${y-50}px) scale(${s}) rotate(${turn}deg)`;
+    const fly=$("flake").animate([
+      {opacity:1,transform:at(r.x+r.width/2,r.y+r.height/2,.2,0)},
+      {opacity:1,transform:at(W/2,H/2,2.8,180),offset:.6},
+      {opacity:1,transform:at(W/2,H/2,2.5,180),offset:.9},
+      {opacity:0,transform:at(W/2,H/2,4,200)}
+    ],{duration:reduceMotion?1:1400,easing:"cubic-bezier(.2,.7,.2,1)"});
+    fly.onfinish=()=>{if(!reduceMotion)burst(W/2,H/2,160,12);showNote(i)};
+  };
+  el.onclick=activate;
+  el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate()}};
+});
+function draw(){
+  let i;do{i=Math.floor(Math.random()*PRIZES.length)}while(i===last);last=i;
+  const p=$("prize");p.hidden=true;void p.offsetWidth;p.hidden=false;p.textContent=PRIZES[i];
+}
+function openReward(){
+  if(secretUnlocked){$("normal").hidden=true;$("locked").hidden=true;$("wishPanel").hidden=false}
+  else{$("normal").hidden=false;$("locked").hidden=true;$("wishPanel").hidden=true}
+  centerModal(reward);
+}
+gift.onclick=()=>{
+  if(busy)return;
+  if(knocks>=3){openReward();return}
+  gift.classList.remove("shake");void gift.offsetWidth;gift.classList.add("shake");
+  if(++knocks===3){
+    busy=true;
+    setTimeout(()=>{
+      gift.classList.add("open");
+      const r=gift.getBoundingClientRect();if(!reduceMotion)burst(r.x+r.width/2,r.y+30,130,10);
+      setTimeout(()=>{draw();openReward();busy=false},800);
+    },500);
+  }
+};
+function viewLocked(isLocked){$("locked").hidden=!isLocked;$("normal").hidden=isLocked;$("wishPanel").hidden=true}
+$("again").onclick=()=>{
+  if(++redraws>=10){viewLocked(true);$("wrong").textContent="";$("answer").value="";$("answer").focus({preventScroll:true});if(!reduceMotion)burst(W/2,H/3,100,9)}
+  else draw();
+};
+$("unlock").onclick=()=>{
+  if($("answer").value.normalize("NFKC").trim()!==ANSWER){$("wrong").textContent="好像不太對，再想想我們的小秘密。";return}
+  secretUnlocked=true;$("answer").blur();$("locked").hidden=true;$("normal").hidden=true;$("wishPanel").hidden=false;
+  $("wish").focus({preventScroll:true});if(!reduceMotion)burst(W/2,H/2,200,13);
+};
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")$("unlock").click()});
+function dismiss(el){
+  el.hidden=true;
+  if(el===note){clearInterval(timer);busy=false;SignEl.hidden = true; signEl.textContent = "";}
+  if(el===reward&&!secretUnlocked&&!$("locked").hidden){redraws=0;viewLocked(false)}
+}
+for(const modal of [note,reward])modal.addEventListener("click",e=>{if(e.target===modal)dismiss(modal)});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  if(!reward.hidden)dismiss(reward);else if(!note.hidden)dismiss(note);
+});
+</script>
+</body>
+</html>
